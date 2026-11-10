@@ -1,0 +1,19 @@
+# CHITRIX Studio — Bundled Assets & Licenses
+
+All fonts, imagery, monograms, and UI graphics are bundled locally inside `assets/` so the portfolio renders reliably offline and in any hosting environment without external CDN requests.
+
+## Fonts (`assets/fonts/`)
+- **Cormorant Garamond** (weights 400, 500, 600, 700 — normal & italic, `latin` + `latin-ext` WOFF2)
+  - Source: `@fontsource/cormorant-garamond`
+  - License: SIL Open Font License 1.1 (`assets/fonts/CORMORANT-GARAMOND-OFL-LICENSE.txt`)
+- **DM Sans** (weights 400, 500, 600, 700 — normal, `latin` + `latin-ext` WOFF2)
+  - Source: `@fontsource/dm-sans`
+  - License: SIL Open Font License 1.1 (`assets/fonts/DM-SANS-OFL-LICENSE.txt`)
+
+## Studio Imagery (`assets/images/`)
+- `hero-desk.jpg` — Custom-generated editorial still-life photograph (antique walnut writer's desk, parchment, inkwell, brass-nib quill). Bundled for CHITRIX Studio.
+- `practice-ledger.jpg` — Custom-generated editorial still-life photograph (open linen-bound sketchbook, brass fountain pen, ink bottle, dried leaf). Bundled for CHITRIX Studio.
+- Note: Both image containers also ship with layered CSS parchment/walnut gradients and engraved SVG fallback artwork if an image is missing or fails to load.
+
+## Illustrated Monograms & Concept Mockups
+- All three team *ex libris* monograms (Kshitij, Tanishq, Mitali), the animated quill nib cursor, and the three Selected Practice concept previews are self-contained inline vector graphics authored specifically for CHITRIX Studio.
