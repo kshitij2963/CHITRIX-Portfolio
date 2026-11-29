@@ -74,7 +74,7 @@
   /* 2. Image Fallback Guard                                            */
   /* ------------------------------------------------------------------ */
   function initImageFallbacks() {
-    document.querySelectorAll('.hero-photo, .practice-photo').forEach((img) => {
+    document.querySelectorAll('.hero-photo, .practice-photo, .person-photo').forEach((img) => {
       const markFallback = () => {
         img.hidden = true;
         if (img.parentElement) img.parentElement.classList.add('is-fallback');

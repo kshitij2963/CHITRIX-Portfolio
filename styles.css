@@ -587,7 +587,7 @@ textarea:focus-visible {
 }
 
 .portrait {
-  height: 330px;
+  height: 380px;
   position: relative;
   display: flex;
   justify-content: center;
@@ -603,6 +603,70 @@ textarea:focus-visible {
   inset: 12px;
   border: 1px solid rgba(239, 221, 188, 0.5);
   pointer-events: none;
+  z-index: 2;
+}
+
+.person-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.04) brightness(0.97);
+  transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.photo-kshitij {
+  object-position: center 20%;
+}
+
+.photo-tanishq {
+  object-position: center 15%;
+}
+
+.photo-mitali {
+  object-position: center 22%;
+}
+
+.person-card:hover .person-photo {
+  transform: scale(1.035);
+}
+
+.monogram-seal {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 3;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(26, 17, 11, 0.82);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s ease;
+}
+
+.monogram-seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.person-card:hover .monogram-seal {
+  transform: scale(1.1) rotate(6deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.portrait:not(.is-fallback) .monogram-svg.fallback-only {
+  display: none;
+}
+
+.portrait.is-fallback .person-photo,
+.portrait.is-fallback .monogram-seal {
+  display: none !important;
+}
+
+.portrait.is-fallback .monogram-svg.fallback-only {
+  display: block;
 }
 
 .portrait-one {
@@ -1479,7 +1543,7 @@ footer b {
   }
 
   .portrait {
-    height: 290px;
+    height: 340px;
   }
 
   .practice-intro {
@@ -1715,7 +1779,7 @@ footer b {
   }
 
   .portrait {
-    height: 330px;
+    height: 400px;
   }
 
   .person-card > p {

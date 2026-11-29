@@ -13,7 +13,10 @@ All fonts, imagery, monograms, and UI graphics are bundled locally inside `asset
 ## Studio Imagery (`assets/images/`)
 - `hero-desk.jpg` — Custom-generated editorial still-life photograph (antique walnut writer's desk, parchment, inkwell, brass-nib quill). Bundled for CHITRIX Studio.
 - `practice-ledger.jpg` — Custom-generated editorial still-life photograph (open linen-bound sketchbook, brass fountain pen, ink bottle, dried leaf). Bundled for CHITRIX Studio.
-- Note: Both image containers also ship with layered CSS parchment/walnut gradients and engraved SVG fallback artwork if an image is missing or fails to load.
+- `portrait-kshitij.jpg` — Studio portrait of Kshitij Chitranshi (owned by CHITRIX Studio).
+- `portrait-tanishq.jpg` — Studio portrait of Tanishq Chitranshi (owned by CHITRIX Studio).
+- `portrait-mitali.jpg` — Studio portrait of Mitali Chitranshi (owned by CHITRIX Studio).
+- Note: All image containers also ship with layered CSS parchment/walnut gradients and engraved SVG fallback artwork if an image is missing or fails to load.
 
 ## Illustrated Monograms & Concept Mockups
 - All three team *ex libris* monograms (Kshitij, Tanishq, Mitali), the animated quill nib cursor, and the three Selected Practice concept previews are self-contained inline vector graphics authored specifically for CHITRIX Studio.
