@@ -12,7 +12,39 @@
   <script>document.documentElement.classList.add('js-enabled');</script>
 </head>
 <body>
+  <!-- Opening Folio Seal Curtain -->
+  <div class="intro-curtain" id="intro-curtain" role="dialog" aria-label="Opening CHITRIX studio" aria-modal="false">
+    <div class="intro-frame" aria-hidden="true"></div>
+    <div class="intro-inner">
+      <div class="intro-seal" aria-hidden="true">
+        <svg viewBox="0 0 140 140" fill="none">
+          <circle class="intro-ring-outer" cx="70" cy="70" r="60" stroke="#cfaa73" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 5"/>
+          <circle class="intro-ring-draw" cx="70" cy="70" r="52" stroke="#e6c389" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Fountain nib sketching in center -->
+          <path class="intro-nib" d="M70 38L84 74L70 98L56 74Z" stroke="#e6c389" stroke-width="1.4" fill="rgba(230,195,137,.12)" stroke-linejoin="round"/>
+          <line class="intro-nib-slit" x1="70" y1="68" x2="70" y2="98" stroke="#e6c389" stroke-width="1.2"/>
+          <circle class="intro-nib-eye" cx="70" cy="67" r="3" fill="#e6c389"/>
+        </svg>
+        <span class="intro-drop"></span>
+      </div>
+      <div class="intro-wordmark">CHITRIX<span>®</span></div>
+      <div class="intro-sub">K · T · M &nbsp;·&nbsp; INKED WITH INTENTION</div>
+      <div class="intro-rule"><span></span></div>
+    </div>
+    <button type="button" class="intro-skip" id="intro-skip">Skip intro ↗</button>
+  </div>
+
   <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Custom Brass Nib Cursor (Desktop fine pointers only) -->
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-nib" id="cursor-nib" aria-hidden="true">
+    <svg viewBox="0 0 28 28" fill="none">
+      <path d="M2 2 L11.5 23 L14.5 14.5 L23 11.5 Z" fill="var(--cur-fill, #e6c389)" stroke="var(--cur-stroke, #24180f)" stroke-width="1.35" stroke-linejoin="round"/>
+      <line x1="2" y1="2" x2="11.5" y2="11.5" stroke="var(--cur-stroke, #24180f)" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="11.8" cy="11.8" r="1.45" fill="var(--cur-stroke, #24180f)"/>
+    </svg>
+  </div>
 
   <header class="site-header">
     <a class="wordmark" href="#home" aria-label="Chitrix home">CHITRIX<span>®</span></a>
@@ -41,6 +73,20 @@
           decoding="async"
           onerror="this.hidden=true;this.parentElement.classList.add('is-fallback')"
         >
+        <video
+          class="hero-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          poster="assets/images/hero-desk.jpg"
+          aria-hidden="true"
+          onerror="this.remove()"
+        >
+          <source src="assets/video/hero-ambient.mp4" type="video/mp4">
+        </video>
+        <div class="hero-candle-aura" aria-hidden="true"></div>
         <div class="hero-fallback-art" aria-hidden="true">
           <svg viewBox="0 0 420 420" fill="none">
             <circle cx="240" cy="210" r="148" stroke="rgba(220,189,138,.18)" stroke-width="1"/>
@@ -523,6 +569,20 @@
 
     <!-- 06: Contact & Project Inquiry -->
     <section class="contact section" id="contact">
+      <div class="contact-ambient" aria-hidden="true">
+        <video
+          class="contact-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+          onerror="this.remove()"
+        >
+          <source src="assets/video/ink-ambient.mp4" type="video/mp4">
+        </video>
+      </div>
       <div class="section-kicker reveal">06 — YOUR TURN</div>
       <div class="contact-layout">
         <div class="contact-body">

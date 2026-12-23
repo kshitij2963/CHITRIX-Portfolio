@@ -18,5 +18,10 @@ All fonts, imagery, monograms, and UI graphics are bundled locally inside `asset
 - `mind-interpreter.jpg` — Anonymous backlit silhouette portrait representing The Interpreter (bundled for CHITRIX Studio).
 - Note: All image containers also ship with layered CSS parchment/walnut gradients and engraved SVG fallback artwork if an image is missing or fails to load.
 
+## Ambient Looping Videos (`assets/video/`)
+- `hero-ambient.mp4` — Seamless 10-second ambient candlelit writer's desk loop rendered locally from CHITRIX Studio's own `hero-desk.jpg` artwork (no external stock dependency).
+- `ink-ambient.mp4` — Seamless 12-second dark amber-and-espresso abstract ink haze loop procedurally generated locally for CHITRIX Studio.
+- Note: Both video layers fall back automatically to static studio imagery / warm CSS gradients if video playback is unavailable or `prefers-reduced-motion` is enabled.
+
 ## Illustrated Monograms & Concept Mockups
 - All three team *ex libris* monograms (K, T, M), the animated quill nib cursor, and the three Selected Practice concept previews are self-contained inline vector graphics authored specifically for CHITRIX Studio.
