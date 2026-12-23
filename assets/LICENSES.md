@@ -18,5 +18,5 @@ All fonts, imagery, monograms, and UI graphics are bundled locally inside `asset
 - `mind-interpreter.jpg` — Anonymous backlit silhouette portrait representing The Interpreter (bundled for CHITRIX Studio).
 - Note: All image containers also ship with layered CSS parchment/walnut gradients and engraved SVG fallback artwork if an image is missing or fails to load.
 
-## Illustrated Emblems & Concept Mockups
-- All three team *ex libris* emblems (01, 02, 03), the animated quill nib cursor, and the three Selected Practice concept previews are self-contained inline vector graphics authored specifically for CHITRIX Studio.
+## Illustrated Monograms & Concept Mockups
+- All three team *ex libris* monograms (K, T, M), the animated quill nib cursor, and the three Selected Practice concept previews are self-contained inline vector graphics authored specifically for CHITRIX Studio.

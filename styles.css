@@ -56,8 +56,8 @@ textarea:focus-visible {
 /* Header */
 .site-header {
   height: 82px;
-  position: absolute;
-  z-index: 20;
+  position: fixed;
+  z-index: 25;
   top: 0;
   left: 0;
   right: 0;
@@ -66,7 +66,30 @@ textarea:focus-visible {
   justify-content: space-between;
   padding: 0 6.1%;
   color: #f0e7d5;
-  border-bottom: 1px solid rgba(240, 231, 213, 0.24);
+  border-bottom: 1px solid rgba(240, 231, 213, 0.22);
+  transition: height 0.3s ease, background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.site-header.is-scrolled {
+  height: 68px;
+  background: rgba(29, 20, 14, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom-color: rgba(220, 189, 138, 0.22);
+  box-shadow: 0 10px 28px rgba(15, 9, 5, 0.28);
+}
+
+.ink-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  opacity: 0.9;
 }
 
 .wordmark {
@@ -89,21 +112,42 @@ textarea:focus-visible {
 }
 
 .site-header nav a {
+  position: relative;
   color: inherit;
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 10px;
+  padding: 4px 0;
   transition: color 0.2s;
   white-space: nowrap;
 }
 
-.site-header nav a:hover {
-  color: #d6ad71;
+.site-header nav a:not(.nav-contact)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: #d6ad71;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.site-header nav a:hover,
+.site-header nav a.is-active {
+  color: #e6c389;
+}
+
+.site-header nav a.is-active:not(.nav-contact)::after,
+.site-header nav a:hover:not(.nav-contact)::after {
+  transform: scaleX(1);
 }
 
 .site-header .nav-contact {
-  padding: 12px 16px;
+  padding: 11px 16px;
   border: 1px solid rgba(240, 231, 213, 0.55);
   transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
@@ -252,11 +296,17 @@ textarea:focus-visible {
 .round-link b {
   font-size: 16px;
   font-weight: 400;
+  transition: transform 0.3s ease;
 }
 
 .round-link:hover {
   background: var(--paper);
   color: var(--ink);
+  box-shadow: 0 0 0 6px rgba(240, 231, 213, 0.12);
+}
+
+.round-link:hover b {
+  transform: translateY(3px);
 }
 
 .hero-foot {
@@ -289,14 +339,21 @@ textarea:focus-visible {
   flex-direction: column;
   color: #ebd09d;
   transform: rotate(-12deg);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.4s ease;
+}
+
+.ink-seal:hover {
+  transform: rotate(0deg) scale(1.04);
+  border-color: var(--gold-bright);
 }
 
 .ink-seal::before {
   content: '';
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(220, 189, 138, 0.45);
+  border: 1px dashed rgba(220, 189, 138, 0.48);
   border-radius: 50%;
+  animation: slowSpin 34s linear infinite;
 }
 
 .ink-seal span {
@@ -500,14 +557,15 @@ textarea:focus-visible {
   grid-template-columns: 60px 1.2fr 1fr 28px;
   gap: 20px;
   align-items: center;
-  padding: 29px 3px;
+  padding: 29px 8px;
   border-bottom: 1px solid var(--line);
-  transition: padding 0.3s;
+  transition: padding 0.3s ease, background 0.3s ease;
 }
 
 .service-row:hover {
-  padding-left: 14px;
-  padding-right: 14px;
+  padding-left: 18px;
+  padding-right: 18px;
+  background: rgba(135, 74, 46, 0.045);
 }
 
 .service-no {
@@ -541,12 +599,71 @@ textarea:focus-visible {
   font-size: 9px;
   letter-spacing: 0.05em;
   color: #5b4732;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.service-row:hover .service-tags span {
+  border-color: rgba(135, 74, 46, 0.5);
+  color: var(--ink);
+  background: rgba(240, 231, 213, 0.45);
 }
 
 .service-mark {
   font-size: 20px;
   color: var(--rust);
   text-align: right;
+  display: inline-block;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.service-row:hover .service-mark {
+  transform: rotate(90deg);
+}
+
+/* Engraved Studio Ribbon */
+.studio-ribbon {
+  background: #1f150e;
+  border-top: 1px solid rgba(207, 170, 115, 0.26);
+  border-bottom: 1px solid rgba(207, 170, 115, 0.26);
+  overflow: hidden;
+  padding: 18px 0;
+  color: #e6dac3;
+  user-select: none;
+}
+
+.ribbon-track {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  width: max-content;
+  animation: ribbonMarquee 32s linear infinite;
+}
+
+.studio-ribbon:hover .ribbon-track {
+  animation-play-state: paused;
+}
+
+.ribbon-track span {
+  font: italic 500 22px/1 var(--display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ribbon-track .ribbon-ktm {
+  font-style: normal;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: #e6c389;
+  padding: 5px 12px;
+  border: 1px solid rgba(230, 195, 137, 0.42);
+}
+
+.ribbon-track b {
+  color: #c8a46f;
+  font-size: 13px;
+  font-weight: 400;
 }
 
 /* 03: The Minds */
@@ -570,9 +687,21 @@ textarea:focus-visible {
 }
 
 .people-heading > p {
-  font: 17px/1.55 var(--display);
+  font: 17px/1.6 var(--display);
   color: #5e4b36;
   margin: 0 0 6px;
+}
+
+.ktm-tag {
+  display: inline-block;
+  font: 600 9.5px/1 var(--sans);
+  letter-spacing: 0.2em;
+  color: var(--rust);
+  padding: 4px 8px;
+  border: 1px solid rgba(135, 74, 46, 0.42);
+  background: rgba(240, 231, 213, 0.55);
+  vertical-align: middle;
+  margin: 0 2px;
 }
 
 .people-grid {
@@ -602,6 +731,7 @@ textarea:focus-visible {
   position: absolute;
   inset: 12px;
   border: 1px solid rgba(239, 221, 188, 0.5);
+  box-shadow: inset 0 -64px 70px -36px rgba(18, 11, 7, 0.55);
   pointer-events: none;
   z-index: 2;
 }
@@ -865,12 +995,14 @@ textarea:focus-visible {
   flex-direction: column;
   background: var(--paper);
   border: 1px solid var(--line);
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  box-shadow: 0 1px 0 var(--paper-light), 6px 6px 0 rgba(96, 65, 36, 0.08);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s ease, box-shadow 0.35s ease;
 }
 
 .practice-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(135, 74, 46, 0.55);
+  transform: translateY(-5px);
+  border-color: rgba(135, 74, 46, 0.58);
+  box-shadow: 0 1px 0 var(--paper-light), 10px 11px 0 rgba(96, 65, 36, 0.13);
 }
 
 .practice-thumb {
@@ -882,6 +1014,11 @@ textarea:focus-visible {
   width: 100%;
   height: auto;
   display: block;
+  transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.practice-card:hover .practice-thumb svg {
+  transform: scale(1.03);
 }
 
 .practice-card-body {
@@ -982,8 +1119,27 @@ textarea:focus-visible {
 }
 
 .process-step {
+  position: relative;
   border-right: 1px solid rgba(49, 34, 21, 0.14);
   padding-right: 20px;
+}
+
+.process-step::before {
+  content: '';
+  position: absolute;
+  top: -42.5px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--rust);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.process-step:hover::before {
+  background: var(--rust);
+  transform: scale(1.25);
 }
 
 .process-step:last-child {
@@ -1009,10 +1165,21 @@ textarea:focus-visible {
 }
 
 .practical-bar {
+  position: relative;
   margin-top: 52px;
-  padding: 28px 32px;
-  background: var(--paper-light);
+  padding: 30px 34px;
+  background:
+    linear-gradient(var(--rust), var(--rust)) left 8px top 8px / 10px 1px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) left 8px top 8px / 1px 10px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) right 8px top 8px / 10px 1px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) right 8px top 8px / 1px 10px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) left 8px bottom 8px / 10px 1px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) left 8px bottom 8px / 1px 10px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) right 8px bottom 8px / 10px 1px no-repeat,
+    linear-gradient(var(--rust), var(--rust)) right 8px bottom 8px / 1px 10px no-repeat,
+    var(--paper-light);
   border: 1px solid var(--line);
+  box-shadow: 6px 6px 0 rgba(96, 65, 36, 0.08);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1061,7 +1228,10 @@ textarea:focus-visible {
 
 /* 06: Contact & Inquiry Form */
 .contact {
-  background: #24180f;
+  background:
+    radial-gradient(ellipse at 18% 30%, rgba(183, 140, 80, 0.14), transparent 52%),
+    radial-gradient(ellipse at 86% 72%, rgba(135, 74, 46, 0.14), transparent 50%),
+    #24180f;
   color: #eee2cc;
   position: relative;
   padding-top: 112px;
@@ -1175,9 +1345,19 @@ textarea:focus-visible {
 
 /* Project Form */
 .project-form {
-  background: rgba(255, 245, 224, 0.04);
-  border: 1px solid rgba(238, 226, 204, 0.2);
-  padding: 34px;
+  background:
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) left 10px top 10px / 12px 1px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) left 10px top 10px / 1px 12px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) right 10px top 10px / 12px 1px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) right 10px top 10px / 1px 12px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) left 10px bottom 10px / 12px 1px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) left 10px bottom 10px / 1px 12px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) right 10px bottom 10px / 12px 1px no-repeat,
+    linear-gradient(rgba(230, 195, 137, 0.5), rgba(230, 195, 137, 0.5)) right 10px bottom 10px / 1px 12px no-repeat,
+    rgba(255, 245, 224, 0.045);
+  border: 1px solid rgba(238, 226, 204, 0.22);
+  padding: 36px;
+  box-shadow: 0 22px 50px rgba(10, 6, 3, 0.28);
 }
 
 .form-head h3 {
@@ -1516,6 +1696,21 @@ footer b {
   }
 }
 
+@keyframes slowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ribbonMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Tablet */
 @media (max-width: 960px) {
   .section {
@@ -1560,6 +1755,10 @@ footer b {
 
   .process-step:nth-child(2n) {
     border-right: 0;
+  }
+
+  .process-step::before {
+    display: none;
   }
 
   .practical-bar {
@@ -1802,6 +2001,10 @@ footer b {
     padding: 0 0 22px;
   }
 
+  .process-step::before {
+    display: none;
+  }
+
   .process-step:last-child {
     border-bottom: 0;
     padding-bottom: 0;
@@ -1886,5 +2089,10 @@ footer b {
 
   .quill-cursor {
     display: none !important;
+  }
+
+  .ribbon-track,
+  .ink-seal::before {
+    animation: none !important;
   }
 }

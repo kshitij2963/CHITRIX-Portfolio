@@ -68,6 +68,59 @@
         menuButton.focus();
       }
     });
+
+    // Scrolled header chrome + hairline brass progress bar
+    const header = document.querySelector('.site-header');
+    const progressBar = document.querySelector('.ink-progress');
+    let ticking = false;
+
+    const updateScrollChrome = () => {
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (header) header.classList.toggle('is-scrolled', y > 48);
+      if (progressBar) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+        progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+      }
+      ticking = false;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateScrollChrome);
+        }
+      },
+      { passive: true }
+    );
+    updateScrollChrome();
+
+    // Highlight active section link as visitor scrolls
+    if ('IntersectionObserver' in window) {
+      const navLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+      const sectionMap = new Map();
+      navLinks.forEach((link) => {
+        const id = link.getAttribute('href').slice(1);
+        const sec = document.getElementById(id);
+        if (sec) sectionMap.set(sec, link);
+      });
+
+      const activeObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              navLinks.forEach((a) => a.classList.remove('is-active'));
+              const activeLink = sectionMap.get(entry.target);
+              if (activeLink) activeLink.classList.add('is-active');
+            }
+          });
+        },
+        { rootMargin: '-32% 0px -56% 0px', threshold: 0 }
+      );
+      sectionMap.forEach((_, sec) => activeObserver.observe(sec));
+    }
   }
 
   /* ------------------------------------------------------------------ */
