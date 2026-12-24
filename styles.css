@@ -26,6 +26,12 @@ html {
   scroll-padding-top: 84px;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+  scroll-behavior: auto !important;
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -1140,12 +1146,30 @@ textarea:focus-visible {
 }
 
 .process-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 24px;
   margin-top: 56px;
   border-top: 1px solid var(--line);
   padding-top: 38px;
+}
+
+.process-line-fill {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--rust), var(--gold), var(--rust));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.process-step::before {
+  z-index: 2;
 }
 
 .process-step {
@@ -2213,7 +2237,8 @@ footer b {
     border-right: 0;
   }
 
-  .process-step::before {
+  .process-step::before,
+  .process-line-fill {
     display: none;
   }
 
@@ -2457,7 +2482,8 @@ footer b {
     padding: 0 0 22px;
   }
 
-  .process-step::before {
+  .process-step::before,
+  .process-line-fill {
     display: none;
   }
 
@@ -2526,6 +2552,126 @@ footer b {
   }
 }
 
+/* React Bits / Magic UI / Motion Primitives-Inspired Native Polish */
+
+/* Subtle gold specular shimmer on hero italic accent */
+.hero-title em.shiny-accent {
+  background: linear-gradient(
+    110deg,
+    #c9a268 0%,
+    #f2dfb4 42%,
+    #fff1cc 50%,
+    #d0ad78 58%,
+    #b78c50 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 6.8s ease-in-out infinite;
+}
+
+/* Word-by-word scrubbed ink reveal in manifesto */
+.split-word {
+  display: inline-block;
+  will-change: opacity;
+  transition: none;
+}
+
+/* 3D Tilt + Warm Spotlight Glare on Portraits & Practice Cards */
+.portrait,
+.practice-card {
+  --mx: 50%;
+  --my: 50%;
+  --spot-alpha: 0;
+  transform-style: preserve-3d;
+}
+
+.portrait .spotlight-glare,
+.practice-card .spotlight-glare,
+.project-form .spotlight-glare,
+.practical-bar .spotlight-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-alpha, 0);
+  transition: opacity 0.35s ease;
+  z-index: 4;
+}
+
+.portrait .spotlight-glare {
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(246, 218, 166, 0.22),
+    transparent 65%
+  );
+}
+
+.practice-card {
+  position: relative;
+}
+
+.practice-card .spotlight-glare {
+  background: radial-gradient(
+    300px circle at var(--mx) var(--my),
+    rgba(183, 140, 80, 0.16),
+    transparent 66%
+  );
+}
+
+.project-form {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+  --spot-alpha: 0;
+}
+
+.project-form .spotlight-glare {
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(230, 195, 137, 0.11),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+.project-form > *:not(.spotlight-glare) {
+  position: relative;
+  z-index: 1;
+}
+
+.practical-bar {
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+  --spot-alpha: 0;
+}
+
+.practical-bar .spotlight-glare {
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    rgba(183, 140, 80, 0.14),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+.practical-bar > *:not(.spotlight-glare) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Smooth velocity ribbon GPU optimization */
+.ribbon-track {
+  will-change: transform;
+}
+
+@keyframes goldShimmer {
+  0%, 100% { background-position: 120% 0; }
+  50% { background-position: -60% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2555,13 +2701,28 @@ footer b {
   .ribbon-track,
   .ink-seal::before,
   .hero-candle-aura,
-  .work-stamp {
+  .work-stamp,
+  .hero-title em.shiny-accent {
     animation: none !important;
+  }
+
+  .hero-title em.shiny-accent {
+    color: #d0ad78 !important;
+    background: none !important;
+  }
+
+  .split-word {
+    opacity: 1 !important;
+  }
+
+  .spotlight-glare {
+    display: none !important;
   }
 
   .js-enabled .person-card.reveal .portrait,
   .ornament span,
-  .process-grid .process-step::before {
+  .process-grid .process-step::before,
+  .process-line-fill {
     clip-path: none !important;
     transform: none !important;
   }

@@ -360,6 +360,10 @@
               block.innerHTML = originalHTML;
               block.classList.remove('quill-ready');
               block.classList.add('quill-done');
+              if (isHero) {
+                const em = block.querySelector('em');
+                if (em) em.classList.add('shiny-accent');
+              }
             }, 200);
             return;
           }
@@ -817,60 +821,346 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 10. Scroll Parallax & Ornament Rule Draws                          */
+  /* 10. Lenis Smooth Scroll + GSAP ScrollTrigger Choreography          */
   /* ------------------------------------------------------------------ */
-  function initParallaxAndOrnaments() {
+  function initMotionEngine() {
     const ornaments = document.querySelectorAll('.ornament');
-    if (ornaments.length && 'IntersectionObserver' in window) {
-      const oObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-inview');
-              oObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.4 }
-      );
-      ornaments.forEach((el) => oObserver.observe(el));
-    } else {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (reducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
       ornaments.forEach((el) => el.classList.add('is-inview'));
+      return;
     }
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    gsap.registerPlugin(ScrollTrigger);
 
-    const heroMedia = document.querySelector('.hero-image');
-    const practicePhoto = document.querySelector('.practice-photo');
-    let ticking = false;
+    // A) Lenis Smooth Inertia Scrolling synced with GSAP Ticker
+    let lenis = null;
+    if (typeof Lenis !== 'undefined') {
+      lenis = new Lenis({
+        lerp: 0.085,
+        smoothWheel: true,
+        touchMultiplier: 1.4,
+      });
 
-    const updateParallax = () => {
-      const y = window.scrollY || window.pageYOffset || 0;
-      if (heroMedia && y < window.innerHeight * 1.2) {
-        heroMedia.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0)`;
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+
+      // Pause/resume Lenis when concept modal opens/closes
+      const modal = document.getElementById('concept-modal');
+      if (modal) {
+        const modalObserver = new MutationObserver(() => {
+          if (modal.open) lenis.stop();
+          else lenis.start();
+        });
+        modalObserver.observe(modal, { attributes: true, attributeFilter: ['open'] });
       }
-      if (practicePhoto && practicePhoto.parentElement) {
-        const rect = practicePhoto.parentElement.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          const offset = (rect.top - window.innerHeight * 0.5) * -0.06;
-          practicePhoto.style.transform = `scale(1.06) translate3d(0, ${offset.toFixed(1)}px, 0)`;
-        }
-      }
-      ticking = false;
-    };
 
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(updateParallax);
-        }
+      // Smooth anchor navigation via Lenis
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (event) => {
+          const id = anchor.getAttribute('href');
+          if (!id || id === '#') return;
+          const target = document.querySelector(id);
+          if (!target) return;
+          event.preventDefault();
+          lenis.scrollTo(target, { offset: id === '#home' ? 0 : -68, duration: 1.1 });
+        });
+      });
+
+      // Scroll-velocity responsive Studio Ribbon marquee (React Bits ScrollVelocity inspired)
+      const ribbonTrack = document.querySelector('.ribbon-track');
+      if (ribbonTrack) {
+        ribbonTrack.style.animation = 'none';
+        let offset = 0;
+        let baseSpeed = 0.72;
+        let currentSkew = 0;
+        let velocityBoost = 0;
+
+        lenis.on('scroll', (e) => {
+          const v = Math.max(-28, Math.min(28, e.velocity || 0));
+          velocityBoost = v * 0.14;
+        });
+
+        gsap.ticker.add(() => {
+          const halfWidth = ribbonTrack.scrollWidth / 2;
+          if (!halfWidth) return;
+          if (ribbonTrack.matches(':hover')) {
+            velocityBoost *= 0.85;
+            currentSkew *= 0.85;
+          } else {
+            offset -= baseSpeed + Math.abs(velocityBoost);
+            if (offset <= -halfWidth) offset += halfWidth;
+            currentSkew += (Math.max(-5, Math.min(5, velocityBoost * 1.1)) - currentSkew) * 0.12;
+            velocityBoost *= 0.9;
+          }
+          ribbonTrack.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0) skewX(${currentSkew.toFixed(2)}deg)`;
+        });
+      }
+    }
+
+    // B) Hero Scroll-Scrubbed Parallax & Depth
+    gsap.to('.hero-image', {
+      yPercent: 14,
+      scale: 1.05,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
       },
-      { passive: true }
-    );
-    updateParallax();
+    });
+
+    gsap.to('.hero-copy', {
+      y: -46,
+      opacity: 0.25,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom 25%',
+        scrub: true,
+      },
+    });
+
+    gsap.to('.ink-seal', {
+      rotation: 36,
+      y: -24,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+
+    // C) Story: Word-by-word Ink Text Reveal (Magic UI / Motion Primitives style)
+    const largeCopy = document.querySelector('.manifesto-copy .large-copy');
+    if (largeCopy) {
+      const wrapWords = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const frag = document.createDocumentFragment();
+          node.nodeValue.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              const span = document.createElement('span');
+              span.className = 'split-word';
+              span.textContent = part;
+              frag.appendChild(span);
+            }
+          });
+          node.parentNode.replaceChild(frag, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          Array.from(node.childNodes).forEach(wrapWords);
+        }
+      };
+      wrapWords(largeCopy);
+      const words = largeCopy.querySelectorAll('.split-word');
+      gsap.fromTo(
+        words,
+        { opacity: 0.18 },
+        {
+          opacity: 1,
+          stagger: 0.08,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: largeCopy,
+            start: 'top 86%',
+            end: 'bottom 52%',
+            scrub: 0.6,
+          },
+        }
+      );
+    }
+
+    // Story ornament rule outward draw
+    ornaments.forEach((orn) => {
+      ScrollTrigger.create({
+        trigger: orn,
+        start: 'top 88%',
+        once: true,
+        onEnter: () => orn.classList.add('is-inview'),
+      });
+    });
+
+    // D) The Minds: Subtle inner silhouette parallax inside each plate
+    document.querySelectorAll('.portrait .person-photo').forEach((photo) => {
+      gsap.fromTo(
+        photo,
+        { yPercent: -5, scale: 1.09 },
+        {
+          yPercent: 5,
+          scale: 1.09,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: photo.parentElement,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    });
+
+    // E) Selected Practice: Sketchbook parallax + rotating wax stamp
+    const practicePhoto = document.querySelector('.practice-photo');
+    if (practicePhoto && practicePhoto.parentElement) {
+      gsap.fromTo(
+        practicePhoto,
+        { yPercent: -7, scale: 1.1 },
+        {
+          yPercent: 7,
+          scale: 1.1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: practicePhoto.parentElement,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    }
+
+    const workStamp = document.querySelector('.work-stamp');
+    if (workStamp) {
+      gsap.to(workStamp, {
+        rotation: 85,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.practice-intro',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    }
+
+    // F) Process: Scrubbed brass timeline rule drawing across steps 01 -> 04
+    const processFill = document.querySelector('.process-line-fill');
+    if (processFill) {
+      gsap.to(processFill, {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.process-grid',
+          start: 'top 82%',
+          end: 'bottom 58%',
+          scrub: 0.45,
+        },
+      });
+    }
+
+    // G) Contact ambient video subtle drift
+    const contactAmbient = document.querySelector('.contact-ambient');
+    if (contactAmbient) {
+      gsap.fromTo(
+        contactAmbient,
+        { yPercent: -8 },
+        {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#contact',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    }
+
+    // H) Magnetic Buttons (React Bits / Motion Primitives spring pull)
+    if (finePointer) {
+      const magneticSelectors = '.round-link, .cta-pill, .nav-contact, .form-submit';
+      document.querySelectorAll(magneticSelectors).forEach((el) => {
+        const xTo = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' });
+        const yTo = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' });
+        const strength = el.classList.contains('round-link') ? 0.28 : 0.18;
+
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
+          const relX = e.clientX - (rect.left + rect.width / 2);
+          const relY = e.clientY - (rect.top + rect.height / 2);
+          xTo(relX * strength);
+          yTo(relY * strength);
+        });
+
+        el.addEventListener('mouseleave', () => {
+          gsap.to(el, { x: 0, y: 0, duration: 0.75, ease: 'elastic.out(1, 0.45)' });
+        });
+      });
+
+      // I) 3D Tilt + Warm Spotlight Glare on Portraits & Practice Cards (TiltedCard + MagicCard)
+      const tiltSelectors = '.person-card .portrait, .practice-card';
+      document.querySelectorAll(tiltSelectors).forEach((card) => {
+        const glare = document.createElement('span');
+        glare.className = 'spotlight-glare';
+        glare.setAttribute('aria-hidden', 'true');
+        card.appendChild(glare);
+
+        const maxTilt = card.classList.contains('portrait') ? 5.5 : 3.5;
+
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          card.style.setProperty('--spot-alpha', '1');
+
+          gsap.to(card, {
+            rotateY: (px - 0.5) * maxTilt * 2,
+            rotateX: (0.5 - py) * maxTilt * 2,
+            transformPerspective: 900,
+            duration: 0.35,
+            ease: 'power2.out',
+          });
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.setProperty('--spot-alpha', '0');
+          gsap.to(card, {
+            rotateY: 0,
+            rotateX: 0,
+            duration: 0.7,
+            ease: 'elastic.out(1, 0.5)',
+          });
+        });
+      });
+
+      // J) Subtle Spotlight Shimmer on Form & Practical Bar
+      document.querySelectorAll('.project-form, .practical-bar').forEach((surface) => {
+        const glare = document.createElement('span');
+        glare.className = 'spotlight-glare';
+        glare.setAttribute('aria-hidden', 'true');
+        surface.appendChild(glare);
+
+        surface.addEventListener('mousemove', (e) => {
+          const rect = surface.getBoundingClientRect();
+          surface.style.setProperty('--mx', `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+          surface.style.setProperty('--my', `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+          surface.style.setProperty('--spot-alpha', '1');
+        });
+        surface.addEventListener('mouseleave', () => {
+          surface.style.setProperty('--spot-alpha', '0');
+        });
+      });
+    }
+
+    // Refresh ScrollTrigger once all fonts/images settle
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -881,10 +1171,10 @@
     initImageFallbacks();
     initAmbientVideos();
     initScrollReveals();
-    initParallaxAndOrnaments();
     initQuillWriting('on-intro-done');
     initIntroCurtain();
     initCustomCursor();
+    initMotionEngine();
     initConceptModal();
     initContactActions();
   });

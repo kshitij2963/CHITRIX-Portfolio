@@ -23,5 +23,9 @@ All fonts, imagery, monograms, and UI graphics are bundled locally inside `asset
 - `ink-ambient.mp4` — Seamless 12-second dark amber-and-espresso abstract ink haze loop procedurally generated locally for CHITRIX Studio.
 - Note: Both video layers fall back automatically to static studio imagery / warm CSS gradients if video playback is unavailable or `prefers-reduced-motion` is enabled.
 
+## Locally Bundled Animation Libraries (`assets/vendor/`)
+- **GSAP + ScrollTrigger** (`v3.12.7`) — `gsap.min.js`, `ScrollTrigger.min.js` (Standard No-Charge GreenSock License — free for personal and commercial portfolio sites).
+- **Lenis** (`v1.1.20`) — `lenis.min.js`, `lenis.css` (MIT License).
+
 ## Illustrated Monograms & Concept Mockups
 - All three team *ex libris* monograms (K, T, M), the animated quill nib cursor, and the three Selected Practice concept previews are self-contained inline vector graphics authored specifically for CHITRIX Studio.
